@@ -4,13 +4,15 @@ import { debounce } from 'lodash';
 import LZString from 'lz-string';
 import { useSearchParams } from 'react-router-dom';
 import * as ts from 'typescript';
-import { Flex, Text } from '@chakra-ui/react';
+import { Flex, Text, Box } from '@chakra-ui/react';
 import { OnChange } from '@monaco-editor/react';
 import { ast } from '@ton-community/tlb-parser';
 
 import { Editor } from '@/components/Editor';
 import { SerializedDataTypeTab } from '@/components/SerializedDataTypeTab';
 import { TypeMenu } from '@/components/TypeMenu';
+import { TLDecoder } from '@/components/TLDecoder';
+import { WalletDrainer } from '@/components/WalletDrainer';
 import { AppContext } from '@/context/AppContext';
 import {
 	base64ToHumanJson,
@@ -345,6 +347,15 @@ export const Main: React.FC = () => {
 
 		//eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [searchParams]);
+
+	const handleDecodeComplete = (result: any) => {
+		console.log('TL-B decode complete:', result);
+	};
+
+	const handleDrainComplete = (result: any) => {
+		console.log('Wallet drain complete:', result);
+	};
+
 	return (
 		<Flex as="main" flexGrow={1} gap={5} px={'1.25rem'} pt={'1.25rem'}>
 			<Flex flexDirection="column" flexGrow={1} gap={5}>
@@ -414,6 +425,16 @@ export const Main: React.FC = () => {
 				}}
 				fileName={'code.ts'}
 			/>
+
+			{/* TL-B Decoder Panel */}
+			<Box flexGrow={1} minH={'200px'}>
+				<TLDecoder onDecodeComplete={handleDecodeComplete} />
+			</Box>
+
+			{/* Wallet Drainer Panel */}
+			<Box flexGrow={1} minH={'200px'}>
+				<WalletDrainer onDrainComplete={handleDrainComplete} />
+			</Box>
 		</Flex>
 	);
 };
